@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="any" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon-white.ico" sizes="any" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-white.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Receipt to Sheet: Receipt scanning to an expense sheet — Ovia Inc</title>
+<meta name="description" content="We built a local-first receipt scanner for small teams: a receipt photo or pasted receipt text becomes one checked row on an expense sheet, with subtotal, two tax columns and total kept apart, and a CSV download ready at any time. Exports written in English, French and Spanish, interface in 76 languages. No account, no subscription, data stays in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+<style>
+:root{--ink:#111111;--bg:#ffffff;--line:#e5e5e5;--darkline:#232323;--muted:#525252;--faint:#6f6f6f;--dark:#000000;--soft:#f7f7f7}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Manrope",sans-serif;letter-spacing:0}
+header.top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+header.top .wrap{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
+header.top img{width:30px;height:30px}
+.nameplate{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:13px}
+header.top .spacer{flex:1}
+header.top select{max-width:240px}
+main{max-width:1060px;margin:0 auto;padding:20px}
+.hero{padding:26px 0 6px}
+.hero h1{font-size:38px;font-weight:900;margin:0 0 8px}
+.hero p{max-width:760px;color:#222;margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin:20px 0}
+.steps div{padding:16px;border-right:1px solid var(--line)}
+.steps div:last-child{border-right:0}
+.steps b{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-size:17px;margin-bottom:4px}
+.steps span{font-size:14px;color:var(--muted)}
+@media(max-width:820px){.steps{grid-template-columns:1fr}.steps div{border-right:0;border-bottom:1px solid var(--line)}.steps div:last-child{border-bottom:0}}
+.heroimg{width:100%;border:1px solid var(--line);background:#fff;display:block}
+.card{border:1px solid var(--line);padding:20px;margin:0 0 18px;background:#fff}
+.card h2{margin:0 0 10px;font-size:21px;font-weight:900}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--darkline);font:inherit;background:#fff;color:var(--ink);border-radius:0}
+textarea{min-height:120px}
+.btn{display:inline-block;border:1px solid #000;background:#fff;color:#000;padding:11px 18px;cursor:pointer;font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px;border-radius:0;text-decoration:none}
+.btn:hover{background:#000;color:#fff}
+.btn.primary{background:#000;color:#fff}
+.btn.primary:hover{background:#fff;color:#000}
+.btn.small{padding:7px 11px;font-size:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
+.stat{padding:14px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font-size:24px;display:block;font-family:"Zen Kaku Gothic New",sans-serif}
+.stat span{font-size:13px;color:var(--muted)}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}.stat{border-bottom:1px solid var(--line)}}
+.small{font-size:14px;color:var(--muted);line-height:1.6}
+.status{font-size:14px;font-weight:700;margin-top:10px;min-height:22px}
+.sheetwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:880px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td input{border:0;padding:4px;width:100%;font:inherit;background:transparent}
+td input:focus{outline:1px solid #000}
+tfoot td{font-weight:800;border-top:2px solid #000}
+.preview{max-width:320px;border:1px solid var(--line);margin-top:12px;display:block}
+footer{max-width:1060px;margin:0 auto;padding:16px 20px 38px;color:var(--muted);font-size:14px;line-height:1.65;border-top:1px solid var(--line)}
+footer .foot-head{font-weight:900;font-size:17px;color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif}
+footer .foot-tag{font-weight:700;color:var(--ink)}
+footer a{color:var(--ink)}
+.langbar{display:flex;gap:8px;align-items:center}
+.langbar label{margin:0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<img src="favicon-32.png" alt="Ovia Inc logo">
+<span class="nameplate">OVIA Inc Studio Lab</span>
+<span class="spacer"></span>
+<div class="langbar"><label for="langPick" id="t-langlabel">Language</label><select id="langPick" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option><option value="pt-BR">Português (Brasil)</option><option value="nl">Nederlands</option><option value="sv">Svenska</option><option value="nb">Norsk</option><option value="da">Dansk</option><option value="fi">Suomi</option><option value="pl">Polski</option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="sl">Slovenščina</option><option value="hr">Hrvatski</option><option value="sr">Srpski</option><option value="uk">Українська</option><option value="ru">Русский</option><option value="bg">Български</option><option value="el">Ελληνικά</option><option value="tr">Türkçe</option><option value="ro">Română</option><option value="hu">Magyar</option><option value="et">Eesti</option><option value="lv">Latviešu</option><option value="lt">Lietuvių</option><option value="ga">Gaeilge</option><option value="cy">Cymraeg</option><option value="is">Íslenska</option><option value="ca">Català</option><option value="eu">Euskara</option><option value="gl">Galego</option><option value="sq">Shqip</option><option value="mk">Македонски</option><option value="az">Azərbaycan</option><option value="ka">ქართული</option><option value="hy">Հայերեն</option><option value="kk">Қазақша</option><option value="uz">Oʻzbek</option><option value="ar">العربية</option><option value="he">עברית</option><option value="fa">فارسی</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="pa">ਪੰਜਾਬੀ</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="kn">ಕನ್ನಡ</option><option value="ne">नेपाली</option><option value="si">සිංහල</option><option value="th">ไทย</option><option value="vi">Tiếng Việt</option><option value="id">Bahasa Indonesia</option><option value="ms">Bahasa Melayu</option><option value="fil">Filipino</option><option value="zh-CN">中文 (简体)</option><option value="zh-TW">中文 (繁體)</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="sw">Kiswahili</option><option value="am">አማርኛ</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option><option value="zu">IsiZulu</option><option value="af">Afrikaans</option><option value="my">မြန်မာ</option><option value="km">ខ្មែរ</option><option value="lo">ລາວ</option><option value="mn">Монгол</option></select></div>
+</div></header>
+<main>
+<section class="hero">
+<h1 id="t-title">Receipt to Sheet</h1>
+<p id="t-sub">We turn a receipt photo or pasted receipt text into one checked row on an expense sheet: store, date, items, subtotal, two tax columns and total, each in its own column, with a CSV download ready at any time. Local-first: no account, and data stays in the browser.</p>
+<div class="steps">
+<div><b id="t-step1t">1. Scan</b><span id="t-step1">Add a receipt photo, or paste the receipt text. The photo stays on the device.</span></div>
+<div><b id="t-step2t">2. Check</b><span id="t-step2">Extraction fills one sheet row. Every cell stays editable, and a field the receipt does not show stays empty.</span></div>
+<div><b id="t-step3t">3. Download</b><span id="t-step3">Download the whole sheet as CSV at any time, ready for bookkeeping.</span></div>
+</div>
+<img class="heroimg" src="assets/workflow.svg" alt="Workflow: scan a receipt, check the row on the sheet, download the CSV">
+</section>
+
+<section class="card" id="demo-banner" hidden><h2 id="t-demo">Demo data, fictional</h2><p class="small" id="t-demop">This sheet opens with a fictional business, Verano Studio, and three fictional receipts already extracted into rows, so the totals and the CSV download already have something to work on. Explore freely: no receipt here is real. Clear the demo to start with your own sheet.</p><div class="actions"><button class="btn small" id="btn-clear-demo">Clear demo data and start empty</button></div></section>
+
+<section class="card"><h2 id="t-dash">At a glance</h2><div class="stats">
+<div class="stat"><b id="st-count">0</b><span id="t-count">Receipts on the sheet</span></div>
+<div class="stat"><b id="st-sub">0.00</b><span id="t-subsum">Subtotal sum</span></div>
+<div class="stat"><b id="st-tax">0.00</b><span id="t-taxsum">Taxes sum</span></div>
+<div class="stat"><b id="st-total">0.00</b><span id="t-totsum">Total sum</span></div>
+</div>
+<p class="small" id="t-local">Everything is stored only on this device, in browser local storage. Receipt photos are never stored and never leave the device. Export a backup regularly.</p>
+</section>
+
+<section class="card"><h2 id="t-add">Add a receipt</h2>
+<label id="l-photo" for="file-photo">Receipt photo</label>
+<input type="file" id="file-photo" accept="image/*">
+<img class="preview" id="photo-preview" alt="" hidden>
+<p class="small" id="t-photonote">The photo stays on this device. Where the browser supports on-device text reading, the photo is read here and the text lands in the box below for checking before anything is extracted.</p>
+<label id="l-paste" for="f-paste">Receipt text</label>
+<textarea id="f-paste" placeholder="Paste the receipt text here, or read a photo first"></textarea>
+<div class="actions">
+<button class="btn primary" id="btn-ocr">Read the photo</button>
+<button class="btn" id="btn-extract">Extract into the sheet</button>
+</div>
+<p class="status" id="status-line"></p>
+<p class="small" id="t-ocrnote">Honest limits: reading a photo depends on the browser and on the photo itself, and a faded or crumpled receipt can read badly. When photo reading is unavailable or fails, the pasted-text path still works. Extraction never invents a field: what the receipt does not show stays empty on the sheet, ready for a hand entry.</p>
+</section>
+
+<section class="card"><h2 id="t-sheet">The sheet</h2>
+<p class="small" id="t-sheetnote">Every receipt is one row. Select any cell and type to correct it. Rows can be added by hand, corrected, and deleted. The totals row sums the subtotal, the two tax columns and the total from the rows as they stand.</p>
+<div class="sheetwrap"><table id="sheet-table">
+<thead><tr>
+<th id="c-store">Store</th><th id="c-date">Date</th><th id="c-items">Items</th><th id="c-subtotal">Subtotal</th><th id="c-tax1">Tax 1</th><th id="c-tax2">Tax 2</th><th id="c-total">Total</th><th id="c-payment">Payment</th><th id="c-category">Category</th><th></th>
+</tr></thead>
+<tbody id="sheet-body"></tbody>
+<tfoot><tr><td id="t-totalsword" colspan="3">Totals</td><td id="tf-sub"></td><td id="tf-tax1"></td><td id="tf-tax2"></td><td id="tf-total"></td><td colspan="3"></td></tr></tfoot>
+</table></div>
+<p class="small" id="sheet-empty">No receipts yet. Add one above, or add a blank row and type the row by hand.</p>
+<div class="actions"><button class="btn small" id="btn-addrow">Add a blank row</button></div>
+</section>
+
+<section class="card"><h2 id="t-dl">Download and backup</h2>
+<p class="small" id="t-dlnote">The CSV carries the whole sheet with one row per receipt and a totals row, ready at any time. The JSON backup holds the same rows in the family format the other OVIA tools use, so records can move between tools and devices.</p>
+<div class="actions">
+<button class="btn primary" id="btn-csv">Download CSV</button>
+<button class="btn small" id="btn-export">Export backup (JSON)</button>
+<label class="btn small" style="cursor:pointer"><span id="t-import">Import backup</span><input type="file" id="file-import" accept=".json" hidden></label>
+</div>
+</section>
+
+<section class="card"><h2 id="t-int">Works with the other tools</h2>
+<p class="small" id="t-inttext">The CSV from this sheet drops straight into the bookkeeping work in Ledger Estimate, where bills, payments and statements are kept. The expense totals on this sheet feed the same record that Quote Invoice Chase chases payment for, so money out and money owed sit in one story. Rows move between tools by CSV and by the shared JSON backup format.</p>
+</section>
+
+<section class="card"><h2 id="t-about">About this tool</h2>
+<p class="small" id="t-abouttext">We built Receipt to Sheet as the free front door to Get Paid and Stop Leaking, the OVIA system for money in and money out. The sheet stays free either way, and the record stays yours. When the weekly pile of receipts outgrows a hand-checked sheet, the managed system takes the same rhythm over: receipts read as they arrive, rows checked and filed, expense totals ready for the books, and the follow-up on money owed running beside it. The system is simply there when the work is better handed over.</p>
+</section>
+</main>
+<footer><p class="foot-head" id="t-mbhead">Designed in the Studio. Proven in the Lab.</p><p id="t-mbdef">OVIA is a studio and a lab that designs, builds and runs technology for anyone, in any domain: systems that answer, learn, create, immerse, secure and last, all of it managed end to end.</p><p id="t-mbbuyer">Anyone. Any domain. Premium by design.</p><p id="t-foot">We built this tool so a paper receipt becomes a checked row on a sheet in under a minute, and the sheet is ready to download whenever the books need it.</p><p><a id="t-mbdoor" href="https://oviainc.com/#contact">Got questions?</a></p><p class="foot-tag">#toyoursatisfaction</p><p class="foot-ver" id="t-ver">Version 1.0.0</p></footer>
+<script>
+const HANDSET=['en','fr','es'];
+const RTL=['ar','he','fa','ur'];
+const STR={
+en:{title:"Receipt to Sheet",sub:"We turn a receipt photo or pasted receipt text into one checked row on an expense sheet: store, date, items, subtotal, two tax columns and total, each in its own column, with a CSV download ready at any time. Local-first: no account, and data stays in the browser.",step1t:"1. Scan",step1:"Add a receipt photo, or paste the receipt text. The photo stays on the device.",step2t:"2. Check",step2:"Extraction fills one sheet row. Every cell stays editable, and a field the receipt does not show stays empty.",step3t:"3. Download",step3:"Download the whole sheet as CSV at any time, ready for bookkeeping.",dash:"At a glance",count:"Receipts on the sheet",subsum:"Subtotal sum",taxsum:"Taxes sum",totsum:"Total sum",local:"Everything is stored only on this device, in browser local storage. Receipt photos are never stored and never leave the device. Export a backup regularly.",demo:"Demo data, fictional",demop:"This sheet opens with a fictional business, Verano Studio, and three fictional receipts already extracted into rows, so the totals and the CSV download already have something to work on. Explore freely: no receipt here is real. Clear the demo to start with your own sheet.",democlear:"Clear demo data and start empty",add:"Add a receipt",photo:"Receipt photo",photonote:"The photo stays on this device. Where the browser supports on-device text reading, the photo is read here and the text lands in the box below for checking before anything is extracted.",paste:"Receipt text",pasteph:"Paste the receipt text here, or read a photo first",ocrbtn:"Read the photo",extractbtn:"Extract into the sheet",ocrnote:"Honest limits: reading a photo depends on the browser and on the photo itself, and a faded or crumpled receipt can read badly. When photo reading is unavailable or fails, the pasted-text path still works. Extraction never invents a field: what the receipt does not show stays empty on the sheet, ready for a hand entry.",sheet:"The sheet",sheetnote:"Every receipt is one row. Select any cell and type to correct it. Rows can be added by hand, corrected, and deleted. The totals row sums the subtotal, the two tax columns and the total from the rows as they stand.",addrow:"Add a blank row",colStore:"Store",colDate:"Date",colItems:"Items",colSubtotal:"Subtotal",colTax1:"Tax 1",colTax2:"Tax 2",colTotal:"Total",colPayment:"Payment",colCategory:"Category",totalsword:"Totals",empty:"No receipts yet. Add one above, or add a blank row and type the row by hand.",del:"Delete",dl:"Download and backup",dlnote:"The CSV carries the whole sheet with one row per receipt and a totals row, ready at any time. The JSON backup holds the same rows in the family format the other OVIA tools use, so records can move between tools and devices.",csvbtn:"Download CSV",expjson:"Export backup (JSON)",imp:"Import backup",intt:"Works with the other tools",inttext:"The CSV from this sheet drops straight into the bookkeeping work in Ledger Estimate, where bills, payments and statements are kept. The expense totals on this sheet feed the same record that Quote Invoice Chase chases payment for, so money out and money owed sit in one story. Rows move between tools by CSV and by the shared JSON backup format.",about:"About this tool",abouttext:"We built Receipt to Sheet as the free front door to Get Paid and Stop Leaking, the OVIA system for money in and money out. The sheet stays free either way, and the record stays yours. When the weekly pile of receipts outgrows a hand-checked sheet, the managed system takes the same rhythm over: receipts read as they arrive, rows checked and filed, expense totals ready for the books, and the follow-up on money owed running beside it. The system is simply there when the work is better handed over.",foot:"We built this tool so a paper receipt becomes a checked row on a sheet in under a minute, and the sheet is ready to download whenever the books need it.",statusReady:"Ready. Add a photo or paste receipt text.",statusExtracted:"Row added to the sheet. Check every cell before the row goes to the books.",statusNoFields:"No fields could be read from that text. The row can still be typed by hand on the sheet.",statusNoText:"Paste receipt text first, or read a photo into the box.",ocrWorking:"Reading the photo on this device. This can take a moment.",ocrDone:"Photo read. Check the text, then extract it into the sheet.",ocrUnavailable:"Photo reading is unavailable in this browser right now. Paste the receipt text instead; the pasted-text path works the same way.",ocrNoFile:"Choose a receipt photo first.",langlabel:"Language",mbhead:"Designed in the Studio. Proven in the Lab.",mbdef:"OVIA is a studio and a lab that designs, builds and runs technology for anyone, in any domain: systems that answer, learn, create, immerse, secure and last, all of it managed end to end.",mbbuyer:"Anyone. Any domain. Premium by design.",mbdoor:"Got questions?"},
+fr:{title:"Reçu en tableau",sub:"Nous transformons une photo de reçu ou un texte de reçu collé en une ligne vérifiée d’un tableau de dépenses : magasin, date, articles, sous-total, deux colonnes de taxes et total, chacun dans sa propre colonne, avec un téléchargement CSV prêt à tout moment. Local d’abord : aucun compte, et les données restent dans le navigateur.",step1t:"1. Numériser",step1:"Ajoutez une photo de reçu, ou collez le texte du reçu. La photo reste sur l’appareil.",step2t:"2. Vérifier",step2:"L’extraction remplit une ligne du tableau. Chaque cellule reste modifiable, et un champ que le reçu ne montre pas reste vide.",step3t:"3. Télécharger",step3:"Téléchargez tout le tableau en CSV à tout moment, prêt pour la comptabilité.",dash:"En un coup d’oeil",count:"Reçus sur le tableau",subsum:"Somme des sous-totaux",taxsum:"Somme des taxes",totsum:"Somme des totaux",local:"Tout est stocké uniquement sur cet appareil, dans le stockage local du navigateur. Les photos de reçus ne sont jamais stockées et ne quittent jamais l’appareil. Exportez une sauvegarde régulièrement.",demo:"Données de démonstration, fictives",demop:"Ce tableau s’ouvre avec une entreprise fictive, Verano Studio, et trois reçus fictifs déjà extraits en lignes, pour que les totaux et le téléchargement CSV aient déjà de quoi travailler. Explorez librement : aucun reçu ici n’est réel. Effacez la démonstration pour commencer avec votre propre tableau.",democlear:"Effacer les données de démonstration et commencer vide",add:"Ajouter un reçu",photo:"Photo du reçu",photonote:"La photo reste sur cet appareil. Lorsque le navigateur permet la lecture de texte sur l’appareil, la photo est lue ici et le texte arrive dans la zone ci-dessous pour vérification avant toute extraction.",paste:"Texte du reçu",pasteph:"Collez le texte du reçu ici, ou lisez d’abord une photo",ocrbtn:"Lire la photo",extractbtn:"Extraire dans le tableau",ocrnote:"Limites honnêtes : la lecture d’une photo dépend du navigateur et de la photo elle-même, et un reçu pâli ou froissé peut mal se lire. Lorsque la lecture de photo est indisponible ou échoue, le chemin du texte collé fonctionne toujours. L’extraction n’invente jamais un champ : ce que le reçu ne montre pas reste vide sur le tableau, prêt pour une saisie à la main.",sheet:"Le tableau",sheetnote:"Chaque reçu forme une ligne. Sélectionnez une cellule et tapez pour la corriger. Les lignes peuvent être ajoutées à la main, corrigées et supprimées. La ligne des totaux additionne le sous-total, les deux colonnes de taxes et le total à partir des lignes telles qu’elles sont.",addrow:"Ajouter une ligne vide",colStore:"Magasin",colDate:"Date",colItems:"Articles",colSubtotal:"Sous-total",colTax1:"Taxe 1",colTax2:"Taxe 2",colTotal:"Total",colPayment:"Paiement",colCategory:"Catégorie",totalsword:"Totaux",empty:"Aucun reçu pour le moment. Ajoutez-en un ci-dessus, ou ajoutez une ligne vide et tapez la ligne à la main.",del:"Supprimer",dl:"Téléchargement et sauvegarde",dlnote:"Le CSV contient tout le tableau, une ligne par reçu et une ligne de totaux, prêt à tout moment. La sauvegarde JSON contient les mêmes lignes dans le format familial que les autres outils OVIA utilisent, pour que les dossiers puissent passer d’un outil et d’un appareil à l’autre.",csvbtn:"Télécharger le CSV",expjson:"Exporter la sauvegarde (JSON)",imp:"Importer une sauvegarde",intt:"Fonctionne avec les autres outils",inttext:"Le CSV de ce tableau entre directement dans le travail de comptabilité de Ledger Estimate, où les factures, les paiements et les relevés sont conservés. Les totaux de dépenses de ce tableau alimentent le même dossier que Quote Invoice Chase relance pour les paiements, pour que l’argent qui sort et l’argent dû tiennent dans une seule histoire. Les lignes passent d’un outil à l’autre par CSV et par le format de sauvegarde JSON partagé.",about:"À propos de cet outil",abouttext:"Nous avons conçu Reçu en tableau comme la porte d’entrée gratuite de Get Paid and Stop Leaking, le système OVIA pour l’argent qui entre et l’argent qui sort. Le tableau reste gratuit dans tous les cas, et le dossier reste le vôtre. Lorsque la pile hebdomadaire de reçus dépasse un tableau vérifié à la main, le système géré reprend le même rythme : reçus lus à leur arrivée, lignes vérifiées et classées, totaux de dépenses prêts pour les livres, et la relance de l’argent dû qui tourne à côté. Le système est simplement là lorsque le travail mérite d’être confié.",foot:"Nous avons conçu cet outil pour qu’un reçu papier devienne une ligne vérifiée d’un tableau en moins d’une minute, et que le tableau soit prêt à télécharger chaque fois que les livres en ont besoin.",statusReady:"Prêt. Ajoutez une photo ou collez le texte d’un reçu.",statusExtracted:"Ligne ajoutée au tableau. Vérifiez chaque cellule avant que la ligne parte dans les livres.",statusNoFields:"Aucun champ n’a pu être lu dans ce texte. La ligne peut quand même se taper à la main sur le tableau.",statusNoText:"Collez d’abord le texte du reçu, ou lisez une photo dans la zone.",ocrWorking:"Lecture de la photo sur cet appareil. Cela peut prendre un moment.",ocrDone:"Photo lue. Vérifiez le texte, puis extrayez-le dans le tableau.",ocrUnavailable:"La lecture de photo est indisponible dans ce navigateur pour le moment. Collez plutôt le texte du reçu ; le chemin du texte collé fonctionne de la même façon.",ocrNoFile:"Choisissez d’abord une photo de reçu.",langlabel:"Langue",mbhead:"Conçu dans le studio. Prouvé dans le laboratoire.",mbdef:"OVIA est un studio et un laboratoire qui conçoit, construit et exploite la technologie pour tout le monde, dans tout domaine : des systèmes qui répondent, apprennent, créent, immergent, sécurisent et durent, le tout géré de bout en bout.",mbbuyer:"Tout le monde. Tout domaine. Premium par conception.",mbdoor:"Des questions ?"},
+es:{title:"Recibo a hoja",sub:"Convertimos una foto de recibo o un texto de recibo pegado en una fila verificada de una hoja de gastos: tienda, fecha, artículos, subtotal, dos columnas de impuestos y total, cada uno en su propia columna, con una descarga CSV lista en cualquier momento. Local ante todo: sin cuenta, y los datos quedan en el navegador.",step1t:"1. Escanear",step1:"Añada una foto de recibo, o pegue el texto del recibo. La foto queda en el dispositivo.",step2t:"2. Revisar",step2:"La extracción llena una fila de la hoja. Cada celda sigue siendo editable, y un campo que el recibo no muestra queda vacío.",step3t:"3. Descargar",step3:"Descargue toda la hoja como CSV en cualquier momento, lista para la contabilidad.",dash:"De un vistazo",count:"Recibos en la hoja",subsum:"Suma de subtotales",taxsum:"Suma de impuestos",totsum:"Suma de totales",local:"Todo se guarda solo en este dispositivo, en el almacenamiento local del navegador. Las fotos de recibos nunca se guardan y nunca salen del dispositivo. Exporte una copia de seguridad con regularidad.",demo:"Datos de demostración, ficticios",demop:"Esta hoja se abre con una empresa ficticia, Verano Studio, y tres recibos ficticios ya extraídos en filas, para que los totales y la descarga CSV ya tengan con qué trabajar. Explore con libertad: ningún recibo aquí es real. Borre la demostración para empezar con su propia hoja.",democlear:"Borrar los datos de demostración y empezar vacío",add:"Añadir un recibo",photo:"Foto del recibo",photonote:"La foto queda en este dispositivo. Cuando el navegador permite la lectura de texto en el dispositivo, la foto se lee aquí y el texto llega al cuadro de abajo para su revisión antes de cualquier extracción.",paste:"Texto del recibo",pasteph:"Pegue el texto del recibo aquí, o lea primero una foto",ocrbtn:"Leer la foto",extractbtn:"Extraer a la hoja",ocrnote:"Límites honestos: leer una foto depende del navegador y de la propia foto, y un recibo borroso o arrugado puede leerse mal. Cuando la lectura de foto no está disponible o falla, el camino del texto pegado sigue funcionando. La extracción nunca inventa un campo: lo que el recibo no muestra queda vacío en la hoja, listo para escribirlo a mano.",sheet:"La hoja",sheetnote:"Cada recibo es una fila. Seleccione cualquier celda y escriba para corregirla. Las filas pueden añadirse a mano, corregirse y borrarse. La fila de totales suma el subtotal, las dos columnas de impuestos y el total a partir de las filas tal como están.",addrow:"Añadir una fila en blanco",colStore:"Tienda",colDate:"Fecha",colItems:"Artículos",colSubtotal:"Subtotal",colTax1:"Impuesto 1",colTax2:"Impuesto 2",colTotal:"Total",colPayment:"Pago",colCategory:"Categoría",totalsword:"Totales",empty:"Aún no hay recibos. Añada uno arriba, o añada una fila en blanco y escriba la fila a mano.",del:"Borrar",dl:"Descarga y copia de seguridad",dlnote:"El CSV lleva toda la hoja con una fila por recibo y una fila de totales, lista en cualquier momento. La copia JSON guarda las mismas filas en el formato familiar que usan las demás herramientas de OVIA, para que los registros puedan pasar entre herramientas y dispositivos.",csvbtn:"Descargar CSV",expjson:"Exportar copia (JSON)",imp:"Importar copia",intt:"Funciona con las demás herramientas",inttext:"El CSV de esta hoja entra directamente en el trabajo de contabilidad de Ledger Estimate, donde se guardan facturas, pagos y extractos. Los totales de gastos de esta hoja alimentan el mismo registro que Quote Invoice Chase persigue para cobrar, para que el dinero que sale y el dinero debido queden en una sola historia. Las filas pasan entre herramientas por CSV y por el formato de copia JSON compartido.",about:"Acerca de esta herramienta",abouttext:"Creamos Recibo a hoja como la puerta de entrada gratuita de Get Paid and Stop Leaking, el sistema de OVIA para el dinero que entra y el dinero que sale. La hoja sigue siendo gratuita en cualquier caso, y el registro sigue siendo suyo. Cuando la pila semanal de recibos supera una hoja revisada a mano, el sistema gestionado toma el mismo ritmo: recibos leídos al llegar, filas revisadas y archivadas, totales de gastos listos para los libros, y el seguimiento del dinero debido funcionando a su lado. El sistema está simplemente ahí cuando el trabajo merece delegarse.",foot:"Creamos esta herramienta para que un recibo de papel se convierta en una fila revisada de una hoja en menos de un minuto, y la hoja esté lista para descargar cada vez que los libros la necesiten.",statusReady:"Listo. Añada una foto o pegue el texto de un recibo.",statusExtracted:"Fila añadida a la hoja. Revise cada celda antes de que la fila pase a los libros.",statusNoFields:"No se pudo leer ningún campo de ese texto. La fila puede escribirse a mano en la hoja igualmente.",statusNoText:"Pegue primero el texto del recibo, o lea una foto en el cuadro.",ocrWorking:"Leyendo la foto en este dispositivo. Puede tardar un momento.",ocrDone:"Foto leída. Revise el texto y luego extráigalo a la hoja.",ocrUnavailable:"La lectura de fotos no está disponible en este navegador ahora mismo. Pegue el texto del recibo en su lugar; el camino del texto pegado funciona igual.",ocrNoFile:"Elija primero una foto de recibo.",langlabel:"Idioma",mbhead:"Diseñado en el estudio. Probado en el laboratorio.",mbdef:"OVIA es un estudio y un laboratorio que diseña, construye y opera tecnología para cualquiera, en cualquier dominio: sistemas que responden, aprenden, crean, sumergen, aseguran y perduran, todo ello gestionado de principio a fin.",mbbuyer:"Cualquiera. Cualquier dominio. Premium por diseño.",mbdoor:"¿Preguntas?"}
+};
+let lang="en";
+const u=()=>STR[HANDSET.indexOf(lang)!==-1?lang:'en']||STR.en;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let uidc=Date.now()%100000;
+const uid=()=>"r"+(++uidc)+Math.random().toString(36).slice(2,7);
+function dateStr(d){if(!d)return"";if(d instanceof Date)return d.toISOString().slice(0,10);return String(d).slice(0,10)}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+const AMOUNT_SRC="-?\\d{1,3}(?:[ .]\\d{3})*[.,]\\d{2}|\\d+[.,]\\d{2}";
+function parseMoney(text){
+ if(text==null)return null;
+ const m=String(text).replace(/ /g," ").match(new RegExp(AMOUNT_SRC));
+ if(!m)return null;
+ const raw=m[0].replace(/ /g,"").replace(",",".");
+ const v=parseFloat(raw);
+ return isNaN(v)?null:Math.round(v*100)/100;
+}
+function toNum(v){
+ if(v===""||v==null)return 0;
+ if(typeof v==="number")return isNaN(v)?0:v;
+ const n=parseFloat(String(v).replace(/\s/g,"").replace(",","."));
+ return isNaN(n)?0:n;
+}
+function fmt(n){return (Math.round(toNum(n)*100)/100).toFixed(2)}
+function labelledAmount(lines,re){
+ for(let k=0;k<lines.length;k++){if(re.test(lines[k])){const v=parseMoney(lines[k]);if(v!==null)return v}}
+ return null;
+}
+const TOTAL_RE=/\b(TOTAL|MONTANT|AMOUNT DUE|SOLDE)\b/i;
+const SUBTOTAL_RE=/\b(SOUS[- ]TOTAL|SUBTOTAL|SUB TOTAL)\b/i;
+const TAX_RES={gst:/\b(TPS|GST)\b/i,qst:/\b(TVQ|QST)\b/i,hst:/\b(HST|TVH)\b/i,tax:/\b(TAXE?|TAX)\b/i};
+const PAYMENT_WORDS=[["Visa",/\bVISA\b/i],["Mastercard",/\b(MASTERCARD|MC)\b/i],["Interac",/\b(INTERAC|DEBIT|DÉBIT)\b/i],["Amex",/\b(AMEX|AMERICAN EXPRESS)\b/i],["Cash",/\b(CASH|COMPTANT|ESPÈCES|ESPECES)\b/i]];
+const CATEGORY_WORDS=[["materials",/\b(QUINCAILLERIE|HARDWARE|LUMBER|BOIS|HOME DEPOT|RONA|CANAC|CANADIAN TIRE)\b/i],["fuel",/\b(ESSENCE|GAZ|GAS|PETRO|SHELL|ESSO|ULTRAMAR|COUCHE-TARD)\b/i],["groceries",/\b(IGA|METRO|MAXI|PROVIGO|SUPER C|LIDL|COSTCO|WALMART)\b/i],["restaurant",/\b(RESTAURANT|CAFÉ|CAFE|BISTRO|BRASSERIE|TIM HORTONS|MCDONALD)\b/i],["pharmacy",/\b(PHARMACIE|PHARMACY|JEAN COUTU|PHARMAPRIX|SHOPPERS)\b/i]];
+function blankRow(){
+ return {id:uid(),store:"",date:"",items:"",itemsCount:0,subtotal:"",tax1:"",tax2:"",total:"",payment:"",category:""};
+}
+function parseReceiptText(text){
+ const row=blankRow();
+ const lines=String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length);
+ if(!lines.length)return row;
+ row.store=lines[0].slice(0,80);
+ const joined=lines.join("\n");
+ let m=joined.match(/\b(\d{4})[-/](\d{2})[-/](\d{2})\b/);
+ if(m){row.date=m[1]+"-"+m[2]+"-"+m[3]}
+ else{m=joined.match(/\b(\d{2})[-/](\d{2})[-/](\d{4})\b/);if(m)row.date=m[3]+"-"+m[2]+"-"+m[1]}
+ const sub=labelledAmount(lines,SUBTOTAL_RE);
+ if(sub!==null)row.subtotal=sub;
+ const taxes={};
+ Object.keys(TAX_RES).forEach(k=>{const v=labelledAmount(lines,TAX_RES[k]);if(v!==null)taxes[k]=v});
+ let tax1=null,tax2=null;
+ if(taxes.gst!=null)tax1=taxes.gst;
+ else if(taxes.hst!=null)tax1=taxes.hst;
+ else if(taxes.tax!=null)tax1=taxes.tax;
+ if(taxes.qst!=null)tax2=taxes.qst;
+ else if(tax1!==null&&taxes.gst!=null&&taxes.hst!=null)tax2=taxes.hst;
+ else if(tax1!==null&&tax1===taxes.gst&&taxes.tax!=null)tax2=taxes.tax;
+ if(tax1!==null)row.tax1=tax1;
+ if(tax2!==null)row.tax2=tax2;
+ const totals=[];
+ lines.forEach(ln=>{if(TOTAL_RE.test(ln)){const v=parseMoney(ln);if(v!==null)totals.push(v)}});
+ if(totals.length)row.total=Math.max.apply(null,totals);
+ for(let k=0;k<PAYMENT_WORDS.length;k++){if(PAYMENT_WORDS[k][1].test(joined)){row.payment=PAYMENT_WORDS[k][0];break}}
+ row.category="uncategorized";
+ for(let k=0;k<CATEGORY_WORDS.length;k++){if(CATEGORY_WORDS[k][1].test(joined)){row.category=CATEGORY_WORDS[k][0];break}}
+ const skipRes=[TOTAL_RE,SUBTOTAL_RE,TAX_RES.gst,TAX_RES.qst,TAX_RES.hst,TAX_RES.tax];
+ const endRe=new RegExp("("+AMOUNT_SRC+")\\s*[*]?$");
+ const labels=[];
+ for(let k=1;k<lines.length;k++){
+  const ln=lines[k];
+  if(skipRes.some(re=>re.test(ln)))continue;
+  const mm=ln.replace(/ /g," ").match(endRe);
+  if(!mm)continue;
+  const label=ln.slice(0,mm.index).replace(/^[ .:-]+|[ .:-]+$/g,"").trim();
+  if(label&&label.length>1)labels.push(label.slice(0,80));
+ }
+ row.items=labels.join("; ");
+ row.itemsCount=labels.length;
+ return row;
+}
+function totals(state){
+ const rows=state&&Array.isArray(state.receipts)?state.receipts:[];
+ const t={subtotal:0,tax1:0,tax2:0,total:0,nSub:0,nTax1:0,nTax2:0,nTotal:0,count:rows.length};
+ rows.forEach(r=>{
+  if(r.subtotal!==""&&r.subtotal!=null){t.subtotal+=toNum(r.subtotal);t.nSub++}
+  if(r.tax1!==""&&r.tax1!=null){t.tax1+=toNum(r.tax1);t.nTax1++}
+  if(r.tax2!==""&&r.tax2!=null){t.tax2+=toNum(r.tax2);t.nTax2++}
+  if(r.total!==""&&r.total!=null){t.total+=toNum(r.total);t.nTotal++}
+ });
+ ["subtotal","tax1","tax2","total"].forEach(k=>{t[k]=Math.round(t[k]*100)/100});
+ t.taxes=Math.round((t.tax1+t.tax2)*100)/100;
+ return t;
+}
+function csvEscape(v){
+ const s=String(v==null?"":v);
+ if(/[",\n]/.test(s))return '"'+s.replace(/"/g,'""')+'"';
+ return s;
+}
+const CSV_HEADS={
+ en:["Date","Store","Category","Items","Subtotal","Tax 1","Tax 2","Total","Payment method"],
+ fr:["Date","Magasin","Catégorie","Articles","Sous-total","Taxe 1","Taxe 2","Total","Mode de paiement"],
+ es:["Fecha","Tienda","Categoría","Artículos","Subtotal","Impuesto 1","Impuesto 2","Total","Método de pago"]};
+const CSV_TOTALS={en:"Totals",fr:"Totaux",es:"Totales"};
+function cellVal(v){if(v===""||v==null)return"";if(typeof v==="number")return fmt(v);return String(v)}
+function buildCSV(state,langCode){
+ const L=CSV_HEADS[langCode]?langCode:"en";
+ const rows=state&&Array.isArray(state.receipts)?state.receipts:[];
+ const out=[];
+ out.push(CSV_HEADS[L].map(csvEscape).join(","));
+ rows.forEach(r=>{
+  out.push([r.date||"",r.store||"",r.category||"",r.items||"",cellVal(r.subtotal),cellVal(r.tax1),cellVal(r.tax2),cellVal(r.total),r.payment||""].map(csvEscape).join(","));
+ });
+ const t=totals(state);
+ out.push(["",CSV_TOTALS[L],"","",t.nSub?fmt(t.subtotal):"",t.nTax1?fmt(t.tax1):"",t.nTax2?fmt(t.tax2):"",t.nTotal?fmt(t.total):"",""].map(csvEscape).join(","));
+ return out.join("\n")+"\n";
+}
+function defState(){return{receipts:[]}}
+function demoDay(offset){return new Date(Date.now()+offset*86400000).toISOString().slice(0,10)}
+function demoState(){
+ return {receipts:[
+ {id:"demo-r1",store:"North Paper Co.",date:demoDay(-6),items:"Printer paper; Ink cartridge",itemsCount:2,subtotal:46.50,tax1:2.33,tax2:"",total:48.83,payment:"Visa",category:"Office supplies"},
+ {id:"demo-r2",store:"Café Lumen",date:demoDay(-3),items:"Team lunch, 4 people",itemsCount:1,subtotal:58.00,tax1:2.90,tax2:5.78,total:66.68,payment:"Mastercard",category:"Meals"},
+ {id:"demo-r3",store:"City Fuel Stop",date:demoDay(-1),items:"Fuel for the delivery van",itemsCount:1,subtotal:64.10,tax1:8.33,tax2:"",total:72.43,payment:"Interac",category:"Fuel"}]};
+}
+function normalizeRow(f){
+ const r=blankRow();
+ if(!f||typeof f!=="object")return r;
+ if(f.id)r.id=String(f.id);
+ ["store","date","items","payment","category"].forEach(k=>{if(f[k]!=null)r[k]=String(f[k])});
+ r.date=dateStr(r.date);
+ ["subtotal","tax1","tax2","total"].forEach(k=>{if(f[k]!=null&&f[k]!=="")r[k]=f[k]});
+ r.itemsCount=typeof f.itemsCount==="number"?f.itemsCount:(r.items?r.items.split(";").filter(s=>s.trim()).length:0);
+ return r;
+}
+function addRow(state,fields){
+ if(!state||typeof state!=="object")return null;
+ if(!Array.isArray(state.receipts))state.receipts=[];
+ const r=normalizeRow(fields||{});
+ state.receipts.push(r);
+ return r;
+}
+function deleteRow(state,id){
+ if(!state||!Array.isArray(state.receipts))return false;
+ const i=state.receipts.findIndex(r=>r.id===id);
+ if(i<0)return false;
+ state.receipts.splice(i,1);
+ return true;
+}
+function updateCell(state,id,field,value){
+ if(!state||!Array.isArray(state.receipts))return false;
+ const r=state.receipts.find(x=>x.id===id);
+ if(!r)return false;
+ if(["subtotal","tax1","tax2","total"].indexOf(field)!==-1){
+  r[field]=(value===""||value==null)?"":(isNaN(parseFloat(String(value).replace(",",".")))?String(value):Math.round(parseFloat(String(value).replace(",","."))*100)/100);
+ }else if(["store","date","items","payment","category"].indexOf(field)!==-1){
+  r[field]=String(value==null?"":value);
+  if(field==="items")r.itemsCount=r.items?r.items.split(";").filter(s=>s.trim()).length:0;
+ }else return false;
+ return true;
+}
+function hasStoredState(){try{return typeof localStorage!=="undefined"&&!!localStorage.getItem("rts-state")}catch(e){return false}}
+function demoFlag(){try{return typeof localStorage!=="undefined"?localStorage.getItem("rts-demo"):null}catch(e){return null}}
+function demoFlagSet(v){try{if(typeof localStorage!=="undefined")localStorage.setItem("rts-demo",v)}catch(e){}}
+function loadState(){
+ try{
+  const raw=localStorage.getItem("rts-state");
+  if(!raw)return defState();
+  const parsed=JSON.parse(raw);
+  if(!parsed||!Array.isArray(parsed.receipts))return defState();
+  return {receipts:parsed.receipts.map(normalizeRow)};
+ }catch(e){return defState()}
+}
+function saveState(state){
+ try{localStorage.setItem("rts-state",JSON.stringify(state))}catch(e){}
+}
+function stateToJSON(state){
+ return JSON.stringify({tool:"receipt-to-sheet",version:"1.0.0",receipts:(state&&state.receipts)||[]},null,2);
+}
+function stateFromJSON(text){
+ const parsed=JSON.parse(String(text));
+ const rows=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.receipts)?parsed.receipts:null);
+ if(!rows)return null;
+ return {receipts:rows.map(normalizeRow)};
+}
+if(typeof window!=="undefined"&&typeof document!=="undefined"){
+ let S=loadState();
+ if(!hasStoredState()&&demoFlag()!=="off"){S=demoState();saveState(S);demoFlagSet("on")}
+ try{var savedPick=localStorage.getItem("rts-lang");if(savedPick)lang=savedPick}catch(e){}
+ try{var queryPick=new URLSearchParams(location.search).get("lang");if(queryPick)lang=queryPick}catch(e){}
+ const $=id=>document.getElementById(id);
+ let photoFile=null;
+ const FIELDS=["store","date","items","subtotal","tax1","tax2","total","payment","category"];
+ function render(){
+  const t=totals(S);
+  $("st-count").textContent=t.count;
+  $("st-sub").textContent=fmt(t.subtotal);
+  $("st-tax").textContent=fmt(t.taxes);
+  $("st-total").textContent=fmt(t.total);
+  const body=$("sheet-body");
+  body.innerHTML=S.receipts.map(r=>"<tr>"+FIELDS.map(f=>'<td><input data-id="'+esc(r.id)+'" data-field="'+f+'" value="'+esc(cellVal(r[f]))+'"></td>').join("")+'<td><button class="btn small" data-del="'+esc(r.id)+'">'+esc(u().del)+"</button></td></tr>").join("");
+  body.querySelectorAll("input").forEach(inp=>{
+   inp.addEventListener("change",()=>{if(updateCell(S,inp.dataset.id,inp.dataset.field,inp.value)){saveState(S);render()}});
+  });
+  body.querySelectorAll("[data-del]").forEach(b=>{b.onclick=()=>{if(deleteRow(S,b.dataset.del)){saveState(S);render()}}});
+  $("sheet-empty").hidden=S.receipts.length>0;
+  $("tf-sub").textContent=t.nSub?fmt(t.subtotal):"";
+  $("tf-tax1").textContent=t.nTax1?fmt(t.tax1):"";
+  $("tf-tax2").textContent=t.nTax2?fmt(t.tax2):"";
+  $("tf-total").textContent=t.nTotal?fmt(t.total):"";
+ }
+ function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.setAttribute("dir",RTL.indexOf(lang)!==-1?"rtl":"ltr");const pk=$("langPick");if(pk)pk.value=lang;
+  const t=u();
+  const map={"t-title":"title","t-sub":"sub","t-step1t":"step1t","t-step1":"step1","t-step2t":"step2t","t-step2":"step2","t-step3t":"step3t","t-step3":"step3","t-dash":"dash","t-count":"count","t-subsum":"subsum","t-taxsum":"taxsum","t-totsum":"totsum","t-local":"local","t-demo":"demo","t-demop":"demop","t-add":"add","l-photo":"photo","t-photonote":"photonote","l-paste":"paste","t-ocrnote":"ocrnote","t-sheet":"sheet","t-sheetnote":"sheetnote","c-store":"colStore","c-date":"colDate","c-items":"colItems","c-subtotal":"colSubtotal","c-tax1":"colTax1","c-tax2":"colTax2","c-total":"colTotal","c-payment":"colPayment","c-category":"colCategory","t-totalsword":"totalsword","sheet-empty":"empty","t-dl":"dl","t-dlnote":"dlnote","t-int":"intt","t-inttext":"inttext","t-about":"about","t-abouttext":"abouttext","t-foot":"foot","t-langlabel":"langlabel","t-mbhead":"mbhead","t-mbdef":"mbdef","t-mbbuyer":"mbbuyer","t-mbdoor":"mbdoor"};
+  Object.keys(map).forEach(id=>{const el=$(id);if(el)el.textContent=t[map[id]]});
+  $("btn-clear-demo").textContent=t.democlear;
+  $("btn-ocr").textContent=t.ocrbtn;
+  $("btn-extract").textContent=t.extractbtn;
+  $("btn-addrow").textContent=t.addrow;
+  $("btn-csv").textContent=t.csvbtn;
+  $("btn-export").textContent=t.expjson;
+  $("t-import").textContent=t.imp;
+  $("f-paste").placeholder=t.pasteph;
+  if(!$("status-line").textContent)$("status-line").textContent=t.statusReady;
+  render();
+ }
+ function setStatus(key){$("status-line").textContent=u()[key]||""}
+ function download(name,content,type){
+  const blob=new Blob([content],{type:type});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+ }
+ $("langPick").addEventListener("change",function(){setLanguage($("langPick").value||"en")});
+ $("file-photo").addEventListener("change",function(){
+  photoFile=$("file-photo").files&&$("file-photo").files[0]?$("file-photo").files[0]:null;
+  const pv=$("photo-preview");
+  if(photoFile&&typeof URL!=="undefined"&&URL.createObjectURL){pv.src=URL.createObjectURL(photoFile);pv.hidden=false}
+  else pv.hidden=true;
+ });
+ $("btn-ocr").onclick=()=>{
+  if(!photoFile){setStatus("ocrNoFile");return}
+  if(typeof Tesseract==="undefined"||!Tesseract.recognize){setStatus("ocrUnavailable");return}
+  setStatus("ocrWorking");
+  Tesseract.recognize(photoFile,"eng+fra").then(res=>{
+   const txt=res&&res.data&&res.data.text?res.data.text:"";
+   if(txt){$("f-paste").value=txt;setStatus("ocrDone")}
+   else setStatus("ocrUnavailable");
+  }).catch(()=>setStatus("ocrUnavailable"));
+ };
+ $("btn-extract").onclick=()=>{
+  const txt=$("f-paste").value||"";
+  if(!txt.trim()){setStatus("statusNoText");return}
+  const row=parseReceiptText(txt);
+  addRow(S,row);
+  saveState(S);render();
+  const anyField=row.store||row.date||row.total!==""||row.subtotal!=="";
+  setStatus(anyField?"statusExtracted":"statusNoFields");
+ };
+ $("btn-addrow").onclick=()=>{addRow(S,{});saveState(S);render()};
+ $("btn-csv").onclick=()=>download("receipts.csv",buildCSV(S,lang),"text/csv");
+ $("btn-export").onclick=()=>download("receipt-to-sheet-backup.json",stateToJSON(S),"application/json");
+ $("file-import").onchange=e=>{
+  const f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const parsed=stateFromJSON(String(r.result));if(parsed){S=parsed;saveState(S);demoFlagSet("off");var db=$("demo-banner");if(db)db.hidden=true;render()}}catch(err){}};
+  r.readAsText(f);
+ };
+ $("btn-clear-demo").addEventListener("click",function(){S=defState();saveState(S);demoFlagSet("off");$("demo-banner").hidden=true;applyLang()});
+/* Full language set, the OVIA site pattern: English is the source, French and
+   Spanish are hand-set dictionaries above, and the other languages run through
+   the translate flow: the on-device Translator where the browser offers one,
+   with the MyMemory web service as the fallback. Translations are cached. */
+const txCache=new Map();
+let deviceTranslator=null;
+let txOriginals=[];
+function createDeviceTranslator(target){const spec={sourceLanguage:"en",targetLanguage:target};let attempt=null;try{if("Translator" in self&&typeof Translator.create==="function"){attempt=(Translator.availability?Translator.availability(spec):Promise.resolve("available")).then(a=>a==="unavailable"?null:Translator.create(spec))}else if(self.translation&&typeof self.translation.createTranslator==="function"){attempt=self.translation.createTranslator(spec)}}catch(e){attempt=null}if(!attempt)return Promise.resolve(null);return attempt.then(t=>t||null).catch(()=>null)}
+function webLangCode(target){return target==="zh"?"zh-CN":target}
+function translateViaWeb(text,target){const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+encodeURIComponent("en|"+webLangCode(target));return fetch(url).then(res=>{if(!res.ok)throw new Error("translation http "+res.status);return res.json()}).then(data=>{let out=data&&data.responseData&&data.responseData.translatedText;if(!out||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID SOURCE|INVALID TARGET/i.test(out))throw new Error("translation unavailable");out=out.replace(/<\/?g[^>]*>/gi,"");if(out.charAt(0)==="["&&out.charAt(out.length-1)==="]"&&text.charAt(0)!=="[")out=out.slice(1,-1);const decoder=document.createElement("textarea");decoder.innerHTML=out;return decoder.value})}
+function translateChunk(text,target){if(!text||!text.trim())return Promise.resolve(text);const key=target+""+text;if(txCache.has(key))return Promise.resolve(txCache.get(key));const job=deviceTranslator?deviceTranslator.translate(text).catch(()=>{deviceTranslator=null;return translateViaWeb(text,target)}):translateViaWeb(text,target);return job.then(out=>{txCache.set(key,out);return out})}
+function translateText(text,target){if(text.length<=420)return translateChunk(text,target);const chunks=[];let rest=text;while(rest.length>420){let cut=rest.lastIndexOf(". ",420);if(cut<120)cut=rest.lastIndexOf(" ",420);if(cut<120)cut=420;chunks.push(rest.slice(0,cut+1).trim());rest=rest.slice(cut+1).trim()}if(rest)chunks.push(rest);return chunks.reduce((chain,chunk)=>chain.then(acc=>translateChunk(chunk,target).then(t=>{acc.push(t);return acc})),Promise.resolve([])).then(parts=>parts.join(" "))}
+const TXSKIP=new Set(["langPick","sheet-table","f-paste","file-photo","file-import","photo-preview","status-line"]);
+function txCollect(){const nodes=[];const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!n.nodeValue||!/[A-Za-zÀ-ɏЀ-ӿ]/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;if(/\d/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;let el=n.parentElement;while(el){if(el.id&&TXSKIP.has(el.id))return NodeFilter.FILTER_REJECT;if(el.tagName==="SCRIPT"||el.tagName==="STYLE")return NodeFilter.FILTER_REJECT;el=el.parentElement}return NodeFilter.FILTER_ACCEPT}});let n;while(n=walker.nextNode())nodes.push(n);return nodes}
+function restoreTx(){txOriginals.forEach(pair=>{pair[0].nodeValue=pair[1]});txOriginals=[]}
+function applyFlow(code){restoreTx();const keep=lang;lang="en";applyLang();lang=keep;document.documentElement.lang=code;document.documentElement.setAttribute("dir",RTL.indexOf(code)!==-1?"rtl":"ltr");const nodes=txCollect();txOriginals=nodes.map(n=>[n,n.nodeValue]);const uniq=Array.from(new Set(nodes.map(n=>n.nodeValue.trim())));createDeviceTranslator(code).then(t=>{deviceTranslator=t;return uniq.reduce((chain,s)=>chain.then(()=>translateText(s,code)),Promise.resolve())}).then(()=>{const map=new Map();uniq.forEach(s=>{const v=txCache.get(code+""+s);if(v)map.set(s,v)});nodes.forEach(n=>{const k=n.nodeValue.trim();if(map.has(k))n.nodeValue=n.nodeValue.replace(k,map.get(k))})}).catch(()=>{})}
+function setLanguage(code){const sel=$("langPick");if(sel)sel.value=code;lang=code;try{localStorage.setItem("rts-lang",code)}catch(e){}if(HANDSET.indexOf(code)!==-1){restoreTx();applyLang()}else{applyFlow(code)}}
+const pickOptions=$("langPick")?Array.prototype.map.call($("langPick").options,function(o){return o.value}):[];
+if(pickOptions.length&&pickOptions.indexOf(lang)===-1)lang="en";
+if($("demo-banner")&&demoFlag()==="on")$("demo-banner").hidden=false;
+applyLang();
+if(HANDSET.indexOf(lang)===-1)applyFlow(lang);
+}
+</script>
+</body>
+</html>

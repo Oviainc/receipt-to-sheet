@@ -1,0 +1,66 @@
+# Recibo a hoja
+
+**Un escáner de recibos local ante todo para equipos pequeños: una foto de recibo o un texto de recibo pegado se convierte en una fila verificada de una hoja de gastos, exportaciones escritas en español, inglés y francés, interfaz en 76 idiomas, sin cuenta, sin suscripción.**
+
+**Herramienta en vivo:** https://oviainc.github.io/receipt-to-sheet/
+
+![Flujo: escanear un recibo, revisar la fila en la hoja, descargar el CSV](assets/workflow.svg)
+
+![Vista previa de la herramienta: una hoja de gastos con tres filas de recibos y una fila de totales](assets/preview.svg)
+
+## Qué construimos
+
+Construimos esta herramienta para la pila que toda empresa pequeña conoce bien: recibos de papel en un cajón, en la guantera, en el bolsillo de un abrigo, cada uno un gasto pequeño que los libros necesitan y que nadie quiere teclear. Aquí un recibo se convierte en una fila en menos de un minuto, y la hoja está lista para descargar cada vez que los libros la necesitan.
+
+Con esta herramienta, nosotros:
+
+- Abrimos con una **empresa ficticia de demostración**, Verano Studio, cuyos tres recibos ficticios ya están extraídos como filas en la hoja, bajo un aviso claramente indicado, para que los totales y la descarga CSV ya tengan con qué trabajar; un clic borra la demostración para siempre y empieza vacío
+- Añadimos una **foto** de recibo y leemos su texto en el dispositivo cuando el navegador lo permite (el motor de lectura Tesseract.js corre en la página, cargado desde una red pública de distribución), o **pegamos el texto del recibo** directamente; la foto en sí nunca se guarda y nunca sale del dispositivo
+- **Extraemos el recibo en una fila de la hoja**: tienda, fecha, un resumen de artículos, subtotal, una primera columna de impuesto, una segunda columna de impuesto, total, método de pago y categoría, leídos desde el texto del recibo en inglés o francés, con decimales de coma o de punto
+- Mantenemos **vacíos los campos que un recibo no muestra, nunca inventados**: una línea de impuesto ausente deja su columna de impuesto vacía, un recibo sin fecha deja la fecha vacía, y cada cifra de la hoja puede verificarse contra el papel antes de que la fila vaya a ninguna parte
+- Mantenemos **cada celda de la hoja editable en el acto**: seleccione una celda y escriba para corregirla, añada una fila a mano, o borre una fila; la fila de totales vuelve a sumar el subtotal, las dos columnas de impuestos y el total a partir de las filas tal como están
+- **Descargamos toda la hoja como CSV en cualquier momento**: una fila por recibo, columnas listas para contabilidad, y una fila de totales, lista para los libros
+- Exportamos e importamos una **copia de seguridad JSON** de todo, en el mismo formato familiar que usan las demás herramientas de OVIA, para que el registro pueda pasar a otro dispositivo o entre herramientas
+- Trabajamos en el conjunto completo de idiomas de OVIA desde un solo **selector de 76 idiomas**, con las exportaciones y los encabezados del CSV escritos en español, inglés o francés
+
+## Para quién lo construimos
+
+Empresas pequeñas, oficios, equipos de campo, estudios y profesionales independientes que gastan dinero real contra recibos de papel cada semana y entregan la pila a un contable, a una gestoría o a una hoja de cálculo al final del mes, en un idioma o en tres.
+
+## Los idiomas, como debe ser
+
+La interfaz lleva el conjunto completo de idiomas de OVIA: un **selector de 76 idiomas**, el inglés como fuente, los textos en francés y español escritos a mano, y los otros 73 idiomas pasando por el mismo flujo de traducción que el sitio de OVIA. La extracción lee el texto de los recibos en **inglés y francés** desde el principio, incluidos los rótulos de impuestos que ambos idiomas imprimen, y los encabezados del CSV y los textos de la hoja están escritos en **español, inglés o francés**, en el idioma escrito a mano elegido. Nada aquí pasa por una traducción automática palabra por palabra en esos tres idiomas.
+
+Nota honesta sobre el alcance: el extractor lee hoy rótulos de recibo en inglés y en francés; un recibo solo en español puede necesitar la revisión a mano en la hoja, y la hoja está construida exactamente para esa revisión.
+
+## Cómo funciona la ventaja
+
+- **Sus datos se acumulan aquí.** Cada recibo verificado en la hoja se suma a un archivo de gastos estructurado: tiendas, fechas, categorías, impuestos y totales que pueden buscarse, sumarse y entregarse. Ese registro creciente es un costo de cambio que ninguna caja de papel puede igualar.
+- **La profundidad de idiomas es el nicho.** Las herramientas mundiales de gastos leen recibos en inglés y tratan los recibos en francés como una idea tardía. Nosotros leemos ambos desde el principio, decimales de coma incluidos, con las dos columnas de impuestos separadas tal como los recibos las imprimen, y la interfaz lleva 76 idiomas.
+- **La rutina semanal de gastos crea el hábito.** Los recibos llegan cada semana, y la hoja es el lugar donde aterrizan: escanear, revisar, descargar. Una herramienta que se instala en el ritmo semanal permanece.
+- **Lo no inventado crea la confianza.** Un escáner que adivina una cifra envenena los libros en silencio. Aquí un campo no leído queda vacío y visible, para que la hoja pueda confiarse fila por fila, y la revisión toma segundos porque solo las celdas dudosas necesitan ojos.
+- **La hoja viaja.** El CSV entra en el trabajo de contabilidad de Ledger Estimate, y las mismas filas pasan por el formato de copia JSON compartido, para que un recibo capturado en un teléfono termine el mes en los libros sin teclearse dos veces.
+
+## Integración con las demás herramientas
+
+El CSV de esta hoja entra directamente en el trabajo de contabilidad de **Ledger Estimate**, donde se guardan facturas, pagos y extractos. Los totales de gastos de esta hoja alimentan el mismo registro que **Quote Invoice Chase** persigue para cobrar, para que el dinero que sale y el dinero debido queden en una sola historia. Las filas pasan entre herramientas por CSV y por el formato de copia JSON compartido.
+
+## Local ante todo y privado
+
+No hay cuenta ni servidor para el registro. Todo se guarda solo en el almacenamiento local del navegador, en el dispositivo donde se usa la herramienta. Las fotos de recibos se leen en el dispositivo y esta herramienta nunca las guarda ni las envía a ninguna parte. Una excepción honesta: cuando se elige un idioma fuera de los tres escritos a mano, el texto de la interfaz pasa por el mismo flujo de traducción que el sitio de OVIA, que puede llamar a un servicio de traducción web solo para los textos de la interfaz, nunca para los datos de los recibos. Exporte una copia de seguridad con regularidad, e impórtela en otro dispositivo cuando lo necesite.
+
+## Límites honestos
+
+La precisión de la lectura depende de la foto: un recibo nítido, plano y bien iluminado se lee bien, y uno borroso o arrugado puede leerse mal. La lectura de fotos también depende del navegador; cuando el motor de lectura no está disponible o una lectura falla, la aplicación lo dice con claridad y el camino del texto pegado sigue funcionando. La extracción es un borrador para revisar, no un libro final: la hoja está construida para que cada fila extraída sea revisada por el usuario, celda por celda, antes de exportar.
+
+## Uso
+
+Abra la herramienta, añada una foto de recibo o pegue el texto del recibo, extraiga, revise la fila en la hoja, y descargue el CSV cada vez que los libros lo necesiten. Ningún paso de registro se interpone.
+
+## La versión gestionada: Get Paid and Stop Leaking
+
+Creamos Recibo a hoja como la puerta de entrada gratuita de **Get Paid and Stop Leaking**, el sistema de OVIA para el dinero que entra y el dinero que sale. La hoja sigue siendo gratuita en cualquier caso, y el registro sigue siendo suyo. Cuando la pila semanal de recibos supera una hoja revisada a mano, el sistema gestionado toma el mismo ritmo: recibos leídos al llegar, filas revisadas y archivadas, totales de gastos listos para los libros, y el seguimiento del dinero debido funcionando a su lado. El sistema está simplemente ahí cuando el trabajo merece delegarse.
+
+## Licencia
+
+MIT, ver `LICENSE`.
