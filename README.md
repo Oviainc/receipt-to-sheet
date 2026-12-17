@@ -16,7 +16,7 @@ With this tool, we:
 
 - Open on a **fictional demo business**, Verano Studio, whose three fictional receipts already sit extracted as rows on the sheet, under a plainly labelled banner, so the totals and the CSV download already have something to work on; one click clears the demo permanently and starts empty
 - Add a receipt **photo** and read its text on the device where the browser supports it (the Tesseract.js reading engine runs in the page, loaded from a public content network), or **paste the receipt text** directly; the photo itself is never stored and never leaves the device
-- **Extract the receipt into one sheet row**: store, date, an items summary, subtotal, a first tax column, a second tax column, total, payment method and category, read from the receipt text in English or French, with comma or point decimals
+- **Extract the receipt into one sheet row**: store, date, an items summary, subtotal, a first tax column, a second tax column, total, payment method and category, read from the receipt text in English, French or Spanish, with comma or point decimals
 - Keep **fields a receipt does not show empty, never invented**: a missing tax line leaves its tax column empty, a receipt with no date leaves the date empty, and every figure on the sheet can be checked against the paper before the row goes anywhere
 - Keep **every cell on the sheet editable in place**: select a cell and type to correct it, add a row by hand, or delete a row; the totals row re-sums the subtotal, the two tax columns and the total from the rows as they stand
 - **Download the whole sheet as CSV at any time**: one row per receipt, accountant-ready columns, and a totals row, ready for bookkeeping
@@ -29,12 +29,12 @@ Small businesses, trades, field crews, studios and solo operators who spend real
 
 ## Languages, properly
 
-The interface carries the full OVIA language set: a **76-language picker**, English as the source, the French and Spanish interface wording written by hand, and the other 73 languages running through the same translate flow as the OVIA site. The extraction reads receipt text in **English and French** from the start, including the tax labels both languages print, and the CSV headings and the sheet wording are written in **English, French, or Spanish**, in the hand-set language chosen. Nothing here is passed through word-for-word machine translation in those three languages.
+The interface carries the full OVIA language set: a **76-language picker**, English as the source, the French and Spanish interface wording written by hand, and the other 73 languages running through the same translate flow as the OVIA site. The extraction reads receipt text in **English, French and Spanish** from the start, including the tax labels those languages print, IVA included on Spanish receipts, and the CSV headings and the sheet wording are written in **English, French, or Spanish**, in the hand-set language chosen. Nothing here is passed through word-for-word machine translation in those three languages.
 
 ## How the moat works
 
 - **Your data accumulates here.** Every receipt checked into the sheet adds to a structured expense archive: stores, dates, categories, taxes and totals that can be searched, summed and handed over. That growing record is a switching cost no shoebox of paper can match.
-- **Language depth is the niche.** Global expense tools read English receipts and treat French ones as an afterthought. We read both from the start, comma decimals included, with the two tax columns kept apart the way the receipts print them, and the interface carries 76 languages.
+- **Language depth is the niche.** Global expense tools read English receipts and treat French and Spanish ones as an afterthought. We read all three from the start, comma decimals included, with the two tax columns kept apart the way the receipts print them, and the interface carries 76 languages.
 - **The weekly expense routine is the habit.** Receipts arrive every week, and the sheet is where they land: scan, check, download. A tool that sits in the weekly rhythm stays.
 - **Nothing invented is the trust.** A scanner that guesses a figure poisons the books quietly. Here an unread field stays empty and visible, so the sheet can be trusted row by row, and the check takes seconds because only the doubtful cells need eyes.
 - **The sheet travels.** The CSV drops into the bookkeeping work in Ledger Estimate, and the same rows move by the shared JSON backup format, so a receipt captured on a phone can end the month in the books without being typed twice.

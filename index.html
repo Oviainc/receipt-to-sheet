@@ -191,10 +191,10 @@ function labelledAmount(lines,re){
  return null;
 }
 const TOTAL_RE=/\b(TOTAL|MONTANT|AMOUNT DUE|SOLDE)\b/i;
-const SUBTOTAL_RE=/\b(SOUS[- ]TOTAL|SUBTOTAL|SUB TOTAL)\b/i;
-const TAX_RES={gst:/\b(TPS|GST)\b/i,qst:/\b(TVQ|QST)\b/i,hst:/\b(HST|TVH)\b/i,tax:/\b(TAXE?|TAX)\b/i};
-const PAYMENT_WORDS=[["Visa",/\bVISA\b/i],["Mastercard",/\b(MASTERCARD|MC)\b/i],["Interac",/\b(INTERAC|DEBIT|DÉBIT)\b/i],["Amex",/\b(AMEX|AMERICAN EXPRESS)\b/i],["Cash",/\b(CASH|COMPTANT|ESPÈCES|ESPECES)\b/i]];
-const CATEGORY_WORDS=[["materials",/\b(QUINCAILLERIE|HARDWARE|LUMBER|BOIS|HOME DEPOT|RONA|CANAC|CANADIAN TIRE)\b/i],["fuel",/\b(ESSENCE|GAZ|GAS|PETRO|SHELL|ESSO|ULTRAMAR|COUCHE-TARD)\b/i],["groceries",/\b(IGA|METRO|MAXI|PROVIGO|SUPER C|LIDL|COSTCO|WALMART)\b/i],["restaurant",/\b(RESTAURANT|CAFÉ|CAFE|BISTRO|BRASSERIE|TIM HORTONS|MCDONALD)\b/i],["pharmacy",/\b(PHARMACIE|PHARMACY|JEAN COUTU|PHARMAPRIX|SHOPPERS)\b/i]];
+const SUBTOTAL_RE=/\b(SOUS[- ]TOTAL|SUBTOTAL|SUB TOTAL|BASE IMPONIBLE|BASE)\b/i;
+const TAX_RES={gst:/\b(TPS|GST)\b/i,qst:/\b(TVQ|QST)\b/i,hst:/\b(HST|TVH)\b/i,iva:/\bIVA\b/i,tax:/\b(TAXE?|TAX)\b/i};
+const PAYMENT_WORDS=[["Visa",/\bVISA\b/i],["Mastercard",/\b(MASTERCARD|MC)\b/i],["Interac",/\b(INTERAC|DEBIT|DÉBIT)\b/i],["Amex",/\b(AMEX|AMERICAN EXPRESS)\b/i],["Cash",/\b(CASH|COMPTANT|ESPÈCES|ESPECES|EFECTIVO)\b/i],["Card",/\b(TARJETA|CARD)\b/i]];
+const CATEGORY_WORDS=[["materials",/\b(QUINCAILLERIE|HARDWARE|LUMBER|BOIS|HOME DEPOT|RONA|CANAC|CANADIAN TIRE|FERRETERÍA|FERRETERIA)\b/i],["fuel",/\b(ESSENCE|GAZ|GAS|PETRO|SHELL|ESSO|ULTRAMAR|COUCHE-TARD|GASOLINERA|COMBUSTIBLE|GASOLINA)\b/i],["groceries",/\b(IGA|METRO|MAXI|PROVIGO|SUPER C|LIDL|COSTCO|WALMART|SUPERMERCADO|MERCADONA)\b/i],["restaurant",/\b(RESTAURANT|RESTAURANTE|CAFÉ|CAFE|CAFETERÍA|CAFETERIA|BISTRO|BRASSERIE|TIM HORTONS|MCDONALD)\b/i],["pharmacy",/\b(PHARMACIE|PHARMACY|FARMACIA|JEAN COUTU|PHARMAPRIX|SHOPPERS)\b/i]];
 function blankRow(){
  return {id:uid(),store:"",date:"",items:"",itemsCount:0,subtotal:"",tax1:"",tax2:"",total:"",payment:"",category:""};
 }
@@ -214,6 +214,7 @@ function parseReceiptText(text){
  let tax1=null,tax2=null;
  if(taxes.gst!=null)tax1=taxes.gst;
  else if(taxes.hst!=null)tax1=taxes.hst;
+ else if(taxes.iva!=null)tax1=taxes.iva;
  else if(taxes.tax!=null)tax1=taxes.tax;
  if(taxes.qst!=null)tax2=taxes.qst;
  else if(tax1!==null&&taxes.gst!=null&&taxes.hst!=null)tax2=taxes.hst;
@@ -226,7 +227,7 @@ function parseReceiptText(text){
  for(let k=0;k<PAYMENT_WORDS.length;k++){if(PAYMENT_WORDS[k][1].test(joined)){row.payment=PAYMENT_WORDS[k][0];break}}
  row.category="uncategorized";
  for(let k=0;k<CATEGORY_WORDS.length;k++){if(CATEGORY_WORDS[k][1].test(joined)){row.category=CATEGORY_WORDS[k][0];break}}
- const skipRes=[TOTAL_RE,SUBTOTAL_RE,TAX_RES.gst,TAX_RES.qst,TAX_RES.hst,TAX_RES.tax];
+ const skipRes=[TOTAL_RE,SUBTOTAL_RE,TAX_RES.gst,TAX_RES.qst,TAX_RES.hst,TAX_RES.iva,TAX_RES.tax];
  const endRe=new RegExp("("+AMOUNT_SRC+")\\s*[*]?$");
  const labels=[];
  for(let k=1;k<lines.length;k++){
@@ -403,7 +404,7 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"){
   if(!photoFile){setStatus("ocrNoFile");return}
   if(typeof Tesseract==="undefined"||!Tesseract.recognize){setStatus("ocrUnavailable");return}
   setStatus("ocrWorking");
-  Tesseract.recognize(photoFile,"eng+fra").then(res=>{
+  Tesseract.recognize(photoFile,"eng+fra+spa").then(res=>{
    const txt=res&&res.data&&res.data.text?res.data.text:"";
    if(txt){$("f-paste").value=txt;setStatus("ocrDone")}
    else setStatus("ocrUnavailable");
