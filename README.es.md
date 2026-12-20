@@ -1,12 +1,10 @@
 # Recibo a hoja
 
-**Un escáner de recibos local ante todo para equipos pequeños: una foto de recibo o un texto de recibo pegado se convierte en una fila verificada de una hoja de gastos, exportaciones escritas en español, inglés y francés, interfaz en 76 idiomas, sin cuenta, sin suscripción.**
-
-**Herramienta en vivo:** https://oviainc.github.io/receipt-to-sheet/
-
-![Flujo: escanear un recibo, revisar la fila en la hoja, descargar el CSV](assets/workflow.svg)
+Recibo a hoja convierte una foto de recibo o un texto de recibo pegado en una fila verificada de una hoja de gastos con exportación CSV, para pequeñas empresas y profesionales independientes.
 
 ![Vista previa de la herramienta: una hoja de gastos con tres filas de recibos y una fila de totales](assets/preview.svg)
+
+**Pruébelo:** https://oviainc.github.io/receipt-to-sheet/
 
 ## Qué construimos
 
