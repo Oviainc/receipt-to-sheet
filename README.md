@@ -1,12 +1,10 @@
 # Receipt to Sheet
 
-**A local-first receipt scanner for small teams: a receipt photo or pasted receipt text becomes one checked row on an expense sheet, exports written in English, French and Spanish, an interface in 76 languages, no account, no subscription.**
-
-**Live tool:** https://oviainc.github.io/receipt-to-sheet/
-
-![Workflow: scan a receipt, check the row on the sheet, download the CSV](assets/workflow.svg)
+Receipt to Sheet turns a receipt photo or pasted receipt text into a checked expense sheet row with CSV export, for small businesses and solo operators.
 
 ![Preview of the tool: an expense sheet with three receipt rows and a totals row](assets/preview.svg)
+
+**Try it:** https://oviainc.github.io/receipt-to-sheet/
 
 ## What we built
 
