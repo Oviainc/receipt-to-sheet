@@ -1,12 +1,10 @@
 # Reçu en tableau
 
-**Un numériseur de reçus local d’abord pour les petites équipes : une photo de reçu ou un texte de reçu collé devient une ligne vérifiée d’un tableau de dépenses, exports écrits en français, anglais et espagnol, interface en 76 langues, aucun compte, aucun abonnement.**
+Reçu en tableau transforme une photo de reçu ou un texte de reçu collé en une ligne vérifiée d'un tableau de dépenses avec export CSV, pour les petites entreprises et les travailleurs indépendants.
 
-**Outil en ligne :** https://oviainc.github.io/receipt-to-sheet/
+![Aperçu de l'outil : un tableau de dépenses avec trois lignes de reçus et une ligne de totaux](assets/preview.svg)
 
-![Flux de travail : numériser un reçu, vérifier la ligne sur le tableau, télécharger le CSV](assets/workflow.svg)
-
-![Aperçu de l’outil : un tableau de dépenses avec trois lignes de reçus et une ligne de totaux](assets/preview.svg)
+**Essayez-le :** https://oviainc.github.io/receipt-to-sheet/
 
 ## Ce que nous avons construit
 
